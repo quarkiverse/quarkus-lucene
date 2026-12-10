@@ -14,6 +14,8 @@
   <modules>
     <module>deployment</module>
     <module>runtime</module>
+    <!-- BOM is last so the whole reactor is known when it is generated -->
+    <module>bom</module>
   </modules>
   <scm>
     <connection>scm:git:git@github.com:quarkiverse/quarkus-lucene.git</connection>

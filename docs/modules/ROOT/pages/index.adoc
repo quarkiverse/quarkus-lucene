@@ -1,22 +1,133 @@
-= Your Quarkiverse Extension
+= Quarkus Lucene
 :extension-status: preview
 
-Describe what the extension does here.
+include::./includes/attributes.adoc[]
+
+https://lucene.apache.org/[Apache Lucene] is a Java library providing powerful indexing and search features, as well as spellchecking, hit highlighting and advanced analysis/tokenization capabilities.
+
+This extension makes Apache Lucene work in Quarkus applications that are compiled to a native executable.
+
+Lucene discovers analyzers, tokenizers, token filters and directory implementations through reflection and the service loader, none of which GraalVM can detect on its own. The extension registers those classes at build time so that code which already runs on the JVM keeps working once compiled natively.
+
+[NOTE]
+====
+On the JVM you can use Lucene without this extension. You need it when you target native mode.
+====
 
 == Installation
 
-If you want to use this extension, you need to add the `quarkiverse-<YOUR_EXTENSION>` extension first.
-In your `pom.xml` file, add:
+Add the BOM to the `dependencyManagement` section of your `pom.xml`, alongside the Quarkus BOM:
+
+[source,xml,subs=attributes+]
+----
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-bom</artifactId>
+            <version>{quarkus-version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkiverse.lucene</groupId>
+            <artifactId>quarkus-lucene-bom</artifactId>
+            <version>{quarkus-lucene-version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+----
+
+Then declare the extension without a version, since the BOM supplies it:
 
 [source,xml]
 ----
 <dependency>
-    <groupId>io.quarkiverse</groupId>
-    <artifactId>quarkiverse-freemarker</artifactId>
+    <groupId>io.quarkiverse.lucene</groupId>
+    <artifactId>quarkus-lucene</artifactId>
 </dependency>
 ----
 
-[[extension-configuration-reference]]
-== Extension Configuration Reference
+The BOM also manages the versions of the Lucene artifacts the extension is built and tested against, so you can add any of them without picking a version yourself:
 
-include::config.adoc[leveloffset=+1, opts=optional]
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.lucene</groupId>
+    <artifactId>lucene-memory</artifactId>
+</dependency>
+----
+
+Importing the BOM keeps your Lucene version aligned with the one the extension's native-image configuration was built for. If you prefer not to use it, declare `quarkus-lucene` with an explicit version instead:
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>io.quarkiverse.lucene</groupId>
+    <artifactId>quarkus-lucene</artifactId>
+    <version>{quarkus-lucene-version}</version>
+</dependency>
+----
+
+== Usage
+
+The extension adds no API of its own. Use the Lucene API as you normally would, and the extension makes it work in native mode.
+
+Indexing a document:
+
+[source,java]
+----
+Directory directory = new ByteBuffersDirectory();
+
+IndexWriterConfig config = new IndexWriterConfig(new StandardAnalyzer());
+try (IndexWriter writer = new IndexWriter(directory, config)) {
+    Document document = new Document();
+    document.add(new TextField("name", "Jane Doe", Field.Store.YES));
+    writer.addDocument(document);
+}
+----
+
+Searching it:
+
+[source,java]
+----
+try (IndexReader reader = DirectoryReader.open(directory)) {
+    IndexSearcher searcher = new IndexSearcher(reader);
+
+    QueryParser parser = new QueryParser("name", new StandardAnalyzer());
+    Query query = parser.parse("jane");
+
+    TopDocs topDocs = searcher.search(query, 10);
+    for (ScoreDoc hit : topDocs.scoreDocs) {
+        System.out.println(reader.document(hit.doc).get("name"));
+    }
+}
+----
+
+`ByteBuffersDirectory`, `NIOFSDirectory` and `MMapDirectory` are all supported in native mode.
+
+== Configuration
+
+This extension has no configuration properties. Everything is driven by the Lucene API itself.
+
+== Dev UI
+
+In dev mode, the extension contributes a Lucene card to the xref:quarkus::dev-ui.adoc[Dev UI], showing the version of Lucene on the application's classpath.
+
+== What the extension registers
+
+For reference, the build steps register the following for native image:
+
+* Constructor reflection for every subclass of `TokenizerFactory`, `TokenFilterFactory`, `AbstractAnalysisFactory` and `BaseDirectory` found on the classpath, plus the Snowball stemmers (`SnowballProgram` subclasses) and `MemoryIndex`.
+* Jandex indexing of `lucene-core`, `lucene-analysis-common` and `lucene-queryparser`, so the subclasses above can be discovered.
+* Runtime initialization of `org.apache.lucene.document.InetAddressPoint`, which uses `java.net.InetAddress` in its static initializer.
+
+Analyzers that live in Lucene modules outside those three artifacts are not indexed, so they may need their own `IndexDependencyBuildItem` or reflection registration in your application.
+
+== Limitations
+
+* The extension permanently disables Lucene's workaround for https://bugs.java.com/bugdatabase/view_bug.do?bug_id=4724038[JDK-4724038] in the https://lucene.apache.org/core/9_8_0/core/org/apache/lucene/store/MMapDirectory.html[MMapDirectory]. Index files are therefore not deleted as soon as Lucene issues a deletion, but only on garbage collection, which causes temporarily higher disk usage.
+
+* Test coverage is limited to the `lucene-core`, `lucene-analysis-common` and `lucene-queryparser` artifacts. Other Lucene modules may work, but are not exercised by the extension's integration tests.
