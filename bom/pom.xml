@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.quarkiverse.lucene</groupId>
+        <artifactId>quarkus-lucene-parent</artifactId>
+        <version>2.4.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>quarkus-lucene-bom</artifactId>
+    <packaging>pom</packaging>
+    <name>Quarkus - Lucene - BOM</name>
+    <description>Centralized dependencyManagement for the Quarkus Lucene Project</description>
+    <!--
+        The third-party Lucene dependencies are declared here (versions inherited from the parent's
+        dependencyManagement) so the bom-builder3 plugin can collect them into the generated BOM via
+        directDependencies=CURRENT_PROJECT. The reactor extension modules are collected via
+        reactorDependencies=REACTOR.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-analysis-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-queryparser</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-memory</artifactId>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>eu.maveniverse.maven.plugins</groupId>
+                <artifactId>bom-builder3</artifactId>
+                <executions>
+                    <execution>
+                        <id>build-bom</id>
+                        <goals>
+                            <goal>build-bom</goal>
+                        </goals>
+                        <configuration>
+                            <attach>true</attach>
+                            <bomName>${project.name}</bomName>
+                            <bomDescription>${project.description}</bomDescription>
+                            <reactorDependencies>REACTOR</reactorDependencies>
+                            <directDependencies>CURRENT_PROJECT</directDependencies>
+                            <dependencyInclusions>
+                                <dependencyInclusion>
+                                    <groupId>io.quarkiverse.lucene</groupId>
+                                    <artifactId>*</artifactId>
+                                </dependencyInclusion>
+                                <dependencyInclusion>
+                                    <groupId>org.apache.lucene</groupId>
+                                    <artifactId>*</artifactId>
+                                </dependencyInclusion>
+                            </dependencyInclusions>
+                            <dependencyExclusions>
+                                <dependencyExclusion>
+                                    <groupId>io.quarkiverse.lucene</groupId>
+                                    <artifactId>quarkus-lucene-integration-test</artifactId>
+                                </dependencyExclusion>
+                            </dependencyExclusions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
