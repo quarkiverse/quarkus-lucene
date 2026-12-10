@@ -34,6 +34,14 @@
             <groupId>org.apache.lucene</groupId>
             <artifactId>lucene-memory</artifactId>
         </dependency>
+        <!--
+            Not used by the extension itself, but managed here so applications can add it
+            without having to repeat a version that must match the rest of Lucene. See #176.
+        -->
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-highlighter</artifactId>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
