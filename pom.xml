@@ -4,7 +4,7 @@
   <parent>
     <groupId>io.quarkiverse</groupId>
     <artifactId>quarkiverse-parent</artifactId>
-    <version>15</version>
+    <version>26</version>
   </parent>
   <groupId>io.quarkiverse.lucene</groupId>
   <artifactId>quarkus-lucene-parent</artifactId>
@@ -22,12 +22,7 @@
     <tag>HEAD</tag>
   </scm>
   <properties>
-    <compiler-plugin.version>3.11.0</compiler-plugin.version>
-    <maven.compiler.parameters>true</maven.compiler.parameters>
-    <maven.compiler.release>11</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <quarkus.version>3.4.3</quarkus.version>
+    <quarkus.version>4.0.2</quarkus.version>
     <lucene.version>9.8.0</lucene.version>
   </properties>
   <dependencyManagement>
