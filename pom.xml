@@ -25,7 +25,7 @@
   </scm>
   <properties>
     <quarkus.version>4.0.2</quarkus.version>
-    <lucene.version>9.8.0</lucene.version>
+    <lucene.version>10.6.0</lucene.version>
   </properties>
   <dependencyManagement>
     <dependencies>
