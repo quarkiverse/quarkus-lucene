@@ -62,8 +62,13 @@ public class LuceneResource {
     @DELETE
     @Path("/indexes")
     public Response deleteAllIndexes() throws IOException {
-        for (Directory d : directories.values()) {
-            backend.destroyDirectory(d);
+        // Remove each entry before destroying it. Leaving closed directories in the map made a
+        // second call fail, because FSDirectory.getDirectory() rejects an already closed directory.
+        for (String name : List.copyOf(directories.keySet())) {
+            Directory directory = directories.remove(name);
+            if (directory != null) {
+                backend.destroyDirectory(directory);
+            }
         }
         return Response.ok().build();
     }

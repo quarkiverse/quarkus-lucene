@@ -75,6 +75,16 @@ public class LuceneFunctionalityTest {
         assertThat(fragments, equalTo(Arrays.asList("<b>Bruce</b> Wayne", "<b>Bruce</b> Banner")));
     }
 
+    @Test
+    void testDeleteAllIndexesIsIdempotent() {
+        // A file system directory is required here: destroying a ByteBuffersDirectory twice is
+        // harmless, but FSDirectory.getDirectory() rejects an already closed directory.
+        createDirectory("people", NIOFSDirectory.class);
+
+        given().when().delete("/lucene/indexes").then().statusCode(200);
+        given().when().delete("/lucene/indexes").then().statusCode(200);
+    }
+
     private void testQuery(String query, String... expectedNames) {
         List<String> names = search("people", query);
         assertThat(names, equalTo(Arrays.asList(expectedNames)));
@@ -105,7 +115,9 @@ public class LuceneFunctionalityTest {
 
     @AfterEach
     public void cleanAllIndexes() {
-        RestAssured.given().delete("/lucene/indexes");
+        // Assert the status: without it, a failing cleanup is invisible and only shows up as a
+        // stack trace in the build log while the suite still passes.
+        RestAssured.given().delete("/lucene/indexes").then().statusCode(200);
     }
 
     private void indexPersons(Person... persons) {
