@@ -15,13 +15,13 @@ import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
+import org.apache.lucene.index.StoredFields;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
-import org.apache.lucene.search.TopScoreDocCollector;
 import org.apache.lucene.search.highlight.Highlighter;
 import org.apache.lucene.search.highlight.InvalidTokenOffsetsException;
 import org.apache.lucene.search.highlight.QueryScorer;
@@ -87,9 +87,10 @@ public class LuceneBackend {
         TopDocs topDocs = searcher.search(query, 10);
         Highlighter highlighter = new Highlighter(new SimpleHTMLFormatter("<b>", "</b>"), new QueryScorer(query));
 
+        StoredFields storedFields = reader.storedFields();
         List<String> fragments = new ArrayList<>();
         for (ScoreDoc scoreDoc : topDocs.scoreDocs) {
-            String text = reader.document(scoreDoc.doc).get("name");
+            String text = storedFields.document(scoreDoc.doc).get("name");
             String fragment = highlighter.getBestFragment(analyzer, "name", text);
             if (fragment != null) {
                 fragments.add(fragment);
@@ -108,13 +109,12 @@ public class LuceneBackend {
         Query query = queryParser.parse(queryString);
 
         // Collect results
-        TopScoreDocCollector collector = TopScoreDocCollector.create(10, 10);
-        searcher.search(query, collector);
-        ScoreDoc[] hits = collector.topDocs().scoreDocs;
+        ScoreDoc[] hits = searcher.search(query, 10).scoreDocs;
 
+        StoredFields storedFields = reader.storedFields();
         List<String> results = new ArrayList<>();
         for (ScoreDoc hit : hits) {
-            Document result = reader.document(hit.doc);
+            Document result = storedFields.document(hit.doc);
             results.add(result.get("name"));
         }
         return results;
