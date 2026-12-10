@@ -128,6 +128,11 @@ Analyzers that live in Lucene modules outside those three artifacts are not inde
 
 == Limitations
 
-* The extension permanently disables Lucene's workaround for https://bugs.java.com/bugdatabase/view_bug.do?bug_id=4724038[JDK-4724038] in the https://lucene.apache.org/core/9_8_0/core/org/apache/lucene/store/MMapDirectory.html[MMapDirectory]. Index files are therefore not deleted as soon as Lucene issues a deletion, but only on garbage collection, which causes temporarily higher disk usage.
-
 * Test coverage is limited to the `lucene-core`, `lucene-analysis-common` and `lucene-queryparser` artifacts. Other Lucene modules may work, but are not exercised by the extension's integration tests.
+
+[NOTE]
+====
+Earlier versions of this extension disabled Lucene's workaround for https://bugs.java.com/bugdatabase/view_bug.do?bug_id=4724038[JDK-4724038], which delayed the deletion of index files until garbage collection and caused temporarily higher disk usage.
+
+That no longer applies. Lucene 10 requires JDK 21 and always backs `MMapDirectory` with the foreign memory API, which releases mappings deterministically, so the workaround and the substitution that disabled it are both gone.
+====

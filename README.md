@@ -42,9 +42,12 @@ You can configure the `lucene` extension by adding the following dependency:
 
 ## Limitations
 
-* The extension disables the workaround for bug [JDK-4724038](https://bugs.java.com/bugdatabase/view_bug.do?bug_id=4724038) in the [MMapDirectory](https://lucene.apache.org/core/8_7_0/core/org/apache/lucene/store/MMapDirectory.html). This means that files from the index will not be deleted immediately when Lucene issues a deletion operation, but only upon garbage collection, causing a temporary larger disk usage.
+* Test Coverage is currently limited to ```lucene-core``` ,```lucene-analysis-common``` and ```lucene-queryparser``` artifacts from Lucene.
 
-* Test Coverage is currently limited to ```lucene-core``` ,```lucene-analyzers-common``` and ```lucene-queryparser``` artifacts from Lucene.
+> **Note**
+> Earlier versions of this extension disabled the workaround for bug [JDK-4724038](https://bugs.java.com/bugdatabase/view_bug.do?bug_id=4724038) in the [MMapDirectory](https://lucene.apache.org/core/10_6_0/core/org/apache/lucene/store/MMapDirectory.html), which delayed deletion of index files until garbage collection and caused temporarily larger disk usage.
+>
+> That no longer applies. Lucene 10 requires JDK 21 and always backs `MMapDirectory` with the foreign memory API, which releases mappings deterministically, so both the workaround and the substitution that disabled it are gone.
 
 ## Contributors ✨
 
